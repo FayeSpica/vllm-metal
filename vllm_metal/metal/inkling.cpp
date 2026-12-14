@@ -70,7 +70,7 @@ class InklingShortConvPrimitive : public Primitive {
          {&residual_f32_, MTL::DataType::DataTypeBool, NS::UInteger(4)},
          {&output_f32_, MTL::DataType::DataTypeBool, NS::UInteger(5)}});
 
-    auto& enc = metal::get_command_encoder(s);
+    auto& enc = kv_cache_command_encoder(s);
     enc.set_compute_pipeline_state(kernel);
     enc.set_output_array(outputs[0], 0);
     enc.set_output_array(outputs[1], 1);

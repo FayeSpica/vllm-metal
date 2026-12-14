@@ -324,7 +324,7 @@ def test_inkling_short_conv_matches_native_bit_for_bit():
     from vllm_metal.metal import get_ops
 
     mx.random.seed(7)
-    channels, kernel_size = 128, 4
+    channels, kernel_size = 384, 4  # Span a full channel tile and a partial one.
     history = mx.random.normal((1, kernel_size - 1, channels)).astype(mx.bfloat16)
     x = mx.random.normal((1, 2, channels)).astype(mx.bfloat16)
     cache = mx.zeros((2, 4, 1, channels), dtype=mx.bfloat16)

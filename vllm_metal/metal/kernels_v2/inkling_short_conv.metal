@@ -24,7 +24,7 @@ constant bool kShortConvOutputF32 [[function_constant(5)]];
 //   dynamic_weight: [total_tokens, num_heads * kernel_size] (T or float)
 //   residual:       [total_tokens, channels] (T or float)
 //
-// Each 256-thread threadgroup serves one (channel_tile, token_idx) pair, so
+// Each threadgroup serves one (channel_tile, token_idx) pair, so
 // request lookup and history/write slot addressing are uniform across the group.
 template <typename T, typename CacheT>
 [[kernel]] void inkling_short_conv(
@@ -45,14 +45,13 @@ template <typename T, typename CacheT>
     constant int64_t &cache_block_stride [[buffer(14)]],
     constant int64_t &cache_token_stride [[buffer(15)]],
     constant float &divisor [[buffer(16)]],
-    uint2 tgid [[threadgroup_position_in_grid]],
-    uint tid [[thread_index_in_threadgroup]]) {
+    uint2 gid [[thread_position_in_grid]]) {
 #pragma clang fp contract(off)
-  const int c = int(tgid.x) * 256 + int(tid);
+  const int c = int(gid.x);
   if (c >= channels) {
     return;
   }
-  const int tok = int(tgid.y);
+  const int tok = int(gid.y);
 
   int lo = 0;
   int hi = num_requests;
@@ -150,7 +149,7 @@ template <typename T, typename CacheT>
       const device int *, const device uchar *, const device uchar *,          \
       constant int &, constant int &, constant int &, constant int &,          \
       constant int &, constant int64_t &, constant int64_t &,                  \
-      constant float &, uint2, uint);
+      constant float &, uint2);
 
 instantiate_inkling_short_conv(bfloat16_t, bfloat16_t);
 instantiate_inkling_short_conv(half, half);
